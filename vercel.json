@@ -4,7 +4,7 @@
     "app.py": {
       "maxDuration": 30,
       "includeFiles": ["model.pkl"],
-      "excludeFiles": ["{Cancer_Prediction.ipynb,README.md,requirements-dev.txt,train_model.py,breast_cancer_dataset.csv}"]
+      "excludeFiles": "{Cancer_Prediction.ipynb,README.md,requirements-dev.txt,train_model.py,breast_cancer_dataset.csv}"
     }
   }
 }
