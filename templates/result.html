@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prediction Result</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="shell narrow">
+    <header class="hero">
+      <span class="eyebrow">Prediction Result</span>
+      <h1>Analysis Complete</h1>
+    </header>
+
+    <section class="result {{ 'benign' if label == 'Benign' else 'malignant' }}">
+      <span class="result-label">Predicted Diagnosis</span>
+      <div class="badge {{ 'benign' if label == 'Benign' else 'malignant' }}">{{ label }}</div>
+      <p class="confidence">Model confidence: <strong>{{ confidence }}%</strong></p>
+
+      <div class="bars">
+        {% for name, value in probs.items() %}
+        <div class="bar-row">
+          <span class="bar-name">{{ name }}</span>
+          <div class="bar-track">
+            <div class="bar-fill {{ 'benign' if name == 'Benign' else 'malignant' }}" style="width: {{ value }}%"></div>
+          </div>
+          <span class="bar-value">{{ value }}%</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <div class="actions">
+      <a class="btn primary" href="{{ url_for('index') }}">Predict another sample</a>
+    </div>
+
+    <footer class="disclaimer">
+      <strong>Educational use only.</strong> This result comes from a machine-learning demonstration and is not a medical diagnosis. Always consult a qualified healthcare professional.
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Breast Cancer Prediction</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <span class="eyebrow">Machine Learning Demo</span>
+      <h1>Breast Cancer Prediction</h1>
+      <p>Enter the cell-nucleus measurements below and the logistic regression model will classify the sample as <strong>Benign</strong> or <strong>Malignant</strong>.</p>
+      <div class="chips">
+        <span class="chip">Accuracy {{ (metrics.accuracy * 100) | round(2) }}%</span>
+        <span class="chip">{{ groups | map(attribute='features') | map('length') | sum }} features</span>
+        <span class="chip">Logistic Regression</span>
+      </div>
+    </header>
+
+    {% if errors %}
+    <div class="alert" role="alert">
+      <strong>Please fix the following:</strong>
+      <ul>
+        {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('predict') }}">
+      <div class="toolbar">
+        <div class="presets">
+          <button type="button" class="btn ghost" onclick="fillPreset('benign')">Load benign sample</button>
+          <button type="button" class="btn ghost" onclick="fillPreset('malignant')">Load malignant sample</button>
+        </div>
+        <span class="hint">Values are pre-filled with dataset medians.</span>
+      </div>
+
+      {% for group in groups %}
+      <details class="group" {% if group.key == 'mean' %}open{% endif %}>
+        <summary>{{ group.title }}<span class="count">{{ group.features | length }} fields</span></summary>
+        <div class="grid">
+          {% for f in group.features %}
+          <label class="field">
+            <span>{{ f.label }}</span>
+            <input
+              type="number"
+              step="any"
+              name="{{ f.name }}"
+              min="{{ f.min }}"
+              max="{{ f.max }}"
+              value="{{ values[f.name] if values and f.name in values else f.default }}"
+              required>
+            <small>{{ f.min }} &ndash; {{ f.max }}</small>
+          </label>
+          {% endfor %}
+        </div>
+      </details>
+      {% endfor %}
+
+      <div class="actions">
+        <button type="submit" class="btn primary">Predict Diagnosis</button>
+      </div>
+    </form>
+
+    <footer class="disclaimer">
+      <strong>Educational use only.</strong> This tool is a machine-learning demonstration and must not be used as a medical diagnostic device. Always consult a qualified healthcare professional.
+    </footer>
+  </main>
+
+  <script>
+    const PRESETS = {{ presets | tojson }};
+    function fillPreset(name) {
+      const data = PRESETS[name];
+      if (!data) return;
+      for (const key in data) {
+        const input = document.querySelector('input[name="' + key + '"]');
+        if (input) input.value = data[key];
+      }
+    }
+  </script>
+</body>
+</html>
