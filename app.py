@@ -19,7 +19,7 @@ RANGES = ARTIFACT["ranges"]
 PRESETS = ARTIFACT["presets"]
 METRICS = ARTIFACT["metrics"]
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder="public/assets", static_url_path="/assets")
 
 
 def pretty_label(name):

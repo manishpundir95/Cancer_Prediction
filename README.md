@@ -16,16 +16,28 @@ cancer_prediction/
 ├── templates/
 │   ├── index.html              # input form
 │   └── result.html             # prediction result
-├── static/
-│   └── style.css
-├── requirements.txt
+├── public/
+│   └── assets/
+│       └── style.css           # static assets served by Vercel CDN
+├── .python-version             # Python version for Vercel
+├── vercel.json                 # Vercel function configuration
+├── requirements.txt            # runtime dependencies
+├── requirements-dev.txt        # runtime + notebook
 └── README.md
 ```
 
 ## Setup
 
+Runtime only (for the web app):
+
 ```powershell
 pip install -r requirements.txt
+```
+
+Everything, including the notebook:
+
+```powershell
+pip install -r requirements-dev.txt
 ```
 
 ## Train the model
@@ -82,6 +94,29 @@ jupyter notebook Cancer_Prediction.ipynb
 
 The notebook reads `breast_cancer_dataset.csv` when present and falls back to the
 online CSV at the original GitHub URL otherwise.
+
+## Deploy on Vercel
+
+The app is ready for Vercel's zero-config Flask support: Flask runs as a single
+serverless function, so no gunicorn/waitress or start command is needed.
+
+1. Push this repository to GitHub.
+2. Go to https://vercel.com/new and import the repository.
+3. Keep the framework preset as **Flask** and leave Build/Output/Start commands empty.
+4. Click **Deploy**. Vercel installs `requirements.txt`, bundles `model.pkl`, and
+   serves `public/**` from its CDN.
+5. Verify the deployment:
+
+```powershell
+Invoke-RestMethod https://<your-project>.vercel.app/api/health
+```
+
+Notes:
+
+- `.python-version` pins Python 3.13.
+- `model.pkl` is required at runtime and is included in the function bundle.
+- The dataset CSV is only needed to retrain, so it is excluded from deployments.
+- No environment variables are required.
 
 ## Disclaimer
 
